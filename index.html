@@ -454,7 +454,7 @@
   <!-- ============ 封面 ============ -->
   <section class="screen" id="screen-intro">
     <div class="card intro">
-      <p class="eyebrow">25 / 50 题 · 6 个维度 · 2–5 分钟</p>
+      <p class="eyebrow">15 / 25 / 50 题 · 6 个维度 · 1–5 分钟</p>
       <h1 class="bigtitle">
         <span class="one">1</span><span class="vs">or</span><span class="zero">0</span>
       </h1>
@@ -470,6 +470,7 @@
       <div class="modes">
         <button class="btn primary" id="startBtn">精简版 · 25 题</button>
         <button class="btn ghost" id="startFull">常规版 · 50 题</button>
+        <button class="btn ghost" id="startMini">极简版 · 15 题</button>
       </div>
       <p class="hint" id="lastHint"></p>
       <p class="tiny">纯娱乐 · 没有标准答案 · 不服可以重测</p>
@@ -541,7 +542,7 @@
         <button class="btn ghost" id="shareBtn" type="button">复制结果</button>
       </div>
     </div>
-    <p class="footer" id="rFoot">25 / 50 题 · 六维模型 · 娱乐向设计，不构成任何专业评估</p>
+    <p class="footer" id="rFoot">15 / 25 / 50 题 · 六维模型 · 娱乐向设计，不构成任何专业评估</p>
   </section>
 </main>
 
@@ -903,10 +904,12 @@
   }
 
   var MODES = {
+    mini: { label: '极简版', total: 15, core: 2,
+            quotas: { top: 3, dom: 2, sm: 3, ori: 3, act: 2, expr: 2 } },
     lite: { label: '精简版', total: 25, core: 3,
-            quotas: { top: 5, dom: 4, sm: 4, ori: 4, act: 4, expr: 4 } },
+            quotas: { top: 4, dom: 4, sm: 5, ori: 5, act: 4, expr: 3 } },
     full: { label: '常规版', total: 50, core: 5,
-            quotas: { top: 9, dom: 8, sm: 8, ori: 9, act: 8, expr: 8 } }
+            quotas: { top: 8, dom: 8, sm: 10, ori: 10, act: 8, expr: 6 } }
   };
   var mode = 'lite';
   var TOTAL_Q = 25;
@@ -1340,7 +1343,7 @@
 
     $('#rAdvice').textContent = tier.advice + '　' + ADVICE_POOL[Math.floor(Math.random() * ADVICE_POOL.length)];
 
-    $('#rFoot').textContent = '25 / 50 题 · 六维模型 · ' +
+    $('#rFoot').textContent = '15 / 25 / 50 题 · 六维模型 · ' +
       FOOTNOTES[Math.floor(Math.random() * FOOTNOTES.length)] +
       '（本局编号 #' + attemptId + '）';
 
@@ -1392,6 +1395,7 @@
   /* ---------- 事件 ---------- */
   $('#startBtn').addEventListener('click', function () { startQuiz('lite'); });
   $('#startFull').addEventListener('click', function () { startQuiz('full'); });
+  $('#startMini').addEventListener('click', function () { startQuiz('mini'); });
   $('#againBtn').addEventListener('click', startQuiz);
   $('#backBtn').addEventListener('click', goBack);
   $('#shareBtn').addEventListener('click', function () {
