@@ -351,24 +351,47 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   /* ---------- dim table ---------- */
-  .dims { display: grid; gap: 13px; margin: 0 0 20px; text-align: left; }
-  .dimhead {
-    display: flex; justify-content: space-between; align-items: baseline;
-    font-size: 13px; color: #cfc9e6; margin-bottom: 6px; gap: 10px;
+  .dims { display: grid; gap: 15px; margin: 0 0 20px; text-align: left; }
+  .dimtop { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; gap: 10px; }
+  .dimname { color: #ffffff; font-size: 13px; font-weight: 650; }
+  .dimverdict { color: #ffb6d3; font-size: 12px; font-weight: 600; }
+
+  .dbar { display: flex; align-items: center; gap: 9px; }
+  .pole { font-size: 11.5px; color: #a9a2c4; white-space: nowrap; }
+  .pole b { color: #ffffff; font-size: 12px; font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .pole.r { text-align: right; }
+  .pole.r b { margin-left: 0; margin-right: 4px; }
+
+  .track2 {
+    position: relative; flex: 1; height: 11px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.09);
+    display: flex; overflow: hidden;
   }
-  .dimhead .dn { color: #ffffff; font-weight: 650; }
-  .dimhead .dv { color: #ffb6d3; font-size: 12px; font-weight: 600; }
-  .dimhead b { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dimtrack {
-    height: 8px; border-radius: 99px; overflow: hidden;
-    background: rgba(255, 255, 255, 0.1);
+  .track2 .h { position: relative; flex: 1; }
+  .track2 .h.l i {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 0;
+    background: linear-gradient(90deg, #ff8fc0, #ff2e7e);
+    border-radius: 99px 0 0 99px;
+    box-shadow: 0 0 14px rgba(255, 46, 126, 0.5);
+    transform-origin: right center;
+    animation: grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .dimtrack i {
-    display: block; height: 100%; width: 0; border-radius: 99px;
-    background: linear-gradient(90deg, #ff4d9d, #8a6cff);
-    transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+  .track2 .h.r i {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: linear-gradient(90deg, #4de1ff, #8a6cff);
+    border-radius: 0 99px 99px 0;
+    box-shadow: 0 0 14px rgba(77, 225, 255, 0.4);
+    transform-origin: left center;
+    animation: grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .ends { display: flex; justify-content: space-between; font-size: 11px; color: #b3accb; margin-top: 4px; }
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .track2::after {
+    content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px;
+    width: 2px; margin-left: -1px; background: rgba(10, 9, 18, 0.9); border-radius: 2px;
+  }
 
   /* ---------- reads ---------- */
   .reads { display: grid; gap: 9px; text-align: left; margin: 0 0 20px; }
@@ -538,166 +561,166 @@
      负数偏「第二极」（0 / Sub / M / 异 / 被动 / 内敛）
      ========================================================= */
   var QUESTIONS = [
-    /* --- 1 / 0：5 题 --- */
-    { dim: 'top', q: '他还没起，你先醒。你会——', opts: [
-      { t: '先把水烧上，衣服给他放床边', v: 2 },
-      { t: '轻手轻脚，怕吵到他', v: 1 },
-      { t: '赖着不动，等他来叫我', v: -1 },
-      { t: '整个人缩进他怀里继续睡', v: -2 }
+    /* ---------- 1 / 0：5 题 ---------- */
+    { dim: 'top', q: '早上七点，闹钟响第三遍，他还缩在被子里。', opts: [
+      { t: '按掉闹钟，顺手把被子给他掖好，再去煮粥', v: 2 },
+      { t: '推他一下：「起了，要迟到了」，然后自己先洗漱', v: 1 },
+      { t: '把手机塞他枕边，自己蒙头继续睡', v: -1 },
+      { t: '整个人往他怀里拱：「你帮我关。」', v: -2 }
     ]},
-    { dim: 'top', q: '两个人点外卖，最后谁下单——', opts: [
-      { t: '我直接点好，备注都写清楚', v: 2 },
-      { t: '我挑两个，他选一个', v: 1 },
-      { t: '他点，我付钱', v: -1 },
-      { t: '他点什么我吃什么', v: -2 }
+    { dim: 'top', q: '冰箱里只剩两个鸡蛋和半盒牛奶。', opts: [
+      { t: '开火煎蛋热奶，摆好再叫他吃', v: 2 },
+      { t: '问他：「吃蛋还是喝奶？」', v: 1 },
+      { t: '说「随便」，等他想办法', v: -1 },
+      { t: '抱着他胳膊：「我想吃你做的。」', v: -2 }
     ]},
-    { dim: 'top', q: '逛街时他走慢了，落在你后面——', opts: [
-      { t: '回头等他，顺手把他袋子接过来', v: 2 },
-      { t: '放慢脚步配合他', v: 1 },
-      { t: '喊他快点', v: -1 },
-      { t: '自己往前走，等他追上来', v: -2 }
+    { dim: 'top', q: '超市零食区，购物车推到一半。', opts: [
+      { t: '我推着车往前走，他扔什么我接着', v: 2 },
+      { t: '我挑两包，问他吃哪个', v: 1 },
+      { t: '我跟在他后面，看他往车里放什么', v: -1 },
+      { t: '我贴着他推车的手，等他把我想吃的放进来', v: -2 }
     ]},
-    { dim: 'top', q: '家里灯泡坏了——', opts: [
-      { t: '我搬梯子换，十分钟搞定', v: 2 },
-      { t: '我研究一下，他打下手', v: 1 },
-      { t: '他在弄，我递工具', v: -1 },
-      { t: '等他弄好，我在旁边刷手机', v: -2 }
+    { dim: 'top', q: '他感冒了，躺在床上刷手机。', opts: [
+      { t: '量体温、买药，水杯放他手边', v: 2 },
+      { t: '煮了点粥，问他还想吃什么', v: 1 },
+      { t: '坐床边陪他，帮他点外卖', v: -1 },
+      { t: '钻进被子里，跟他一起躺着', v: -2 }
     ]},
-    { dim: 'top', q: '睡觉时你更常是——', opts: [
-      { t: '睡外侧，把他圈在怀里', v: 2 },
-      { t: '各睡各的，互不干扰', v: 1 },
-      { t: '往他那边靠', v: -1 },
-      { t: '整个人挂在他身上', v: -2 }
-    ]},
-
-    /* --- 控制 / 臣服：4 题 --- */
-    { dim: 'dom', q: '周末两天怎么过，谁说了算——', opts: [
-      { t: '我提前把行程排好，他跟着就行', v: 2 },
-      { t: '我列几个选项，我们一起挑', v: 1 },
-      { t: '他定，我配合', v: -1 },
-      { t: '我完全不想动脑，他安排就好', v: -2 }
-    ]},
-    { dim: 'dom', q: '他买了一件你觉得不好看的衣服——', opts: [
-      { t: '直说不好看，让他去退', v: 2 },
-      { t: '委婉提一句', v: 1 },
-      { t: '说「还行吧」', v: -1 },
-      { t: '他觉得好看就行，我不发表意见', v: -2 }
-    ]},
-    { dim: 'dom', q: '明天要早起，他还在打游戏——', opts: [
-      { t: '我说了算，直接让他去睡', v: 2 },
-      { t: '跟他商量，讲道理', v: 1 },
-      { t: '提醒一句，听不听随他', v: -1 },
-      { t: '我陪着他，他开心就好', v: -2 }
-    ]},
-    { dim: 'dom', q: '他忘了你说过的一件事——', opts: [
-      { t: '我会指出来，并且要他改', v: 2 },
-      { t: '平静地说一遍我的感受', v: 1 },
-      { t: '心里不舒服，但先不说', v: -1 },
-      { t: '算了，别为这个让他不高兴', v: -2 }
+    { dim: 'top', q: '家里那把钥匙，平时在谁手上。', opts: [
+      { t: '我拿着，我习惯管这些', v: 2 },
+      { t: '一人配一把，各管各的', v: 1 },
+      { t: '他拿着，我跟着走', v: -1 },
+      { t: '他拿着，我从来不记门禁', v: -2 }
     ]},
 
-    /* --- S / M：4 题 --- */
-    { dim: 'sm', q: '他故意逗你，不给已经答应你的东西——', opts: [
-      { t: '我直接抢回来', v: 2 },
-      { t: '假装生气，让他来哄', v: 1 },
-      { t: '撒娇求他给', v: -1 },
-      { t: '乖乖等着，等他愿意给', v: -2 }
+    /* ---------- 控制 / 臣服：4 题 ---------- */
+    { dim: 'dom', q: '周六早上，他还没想好这两天要干什么。', opts: [
+      { t: '我直接安排：上午去哪、几点吃饭、晚上看什么', v: 2 },
+      { t: '我摊开三个方案，让他挑一个', v: 1 },
+      { t: '他定，我到时候跟着', v: -1 },
+      { t: '我躺着等他安排，最好连穿什么都帮我选好', v: -2 }
     ]},
-    { dim: 'sm', q: '他开玩笑地拍了你一下——', opts: [
-      { t: '我拍回去，还带点力', v: 2 },
-      { t: '笑着推他一把', v: 1 },
-      { t: '假装很疼，让他揉揉', v: -1 },
-      { t: '心里颤了一下，其实挺喜欢', v: -2 }
+    { dim: 'dom', q: '他穿了一件你真的看不下去的外套。', opts: [
+      { t: '我说「换掉」，然后去衣柜给他拿一件', v: 2 },
+      { t: '我说「这个不太行，换一件？」', v: 1 },
+      { t: '我看了一眼，没说话', v: -1 },
+      { t: '他说好看就好看，我点头', v: -2 }
     ]},
-    { dim: 'sm', q: '他按着你的肩膀，让你先坐下——', opts: [
-      { t: '反手把他按回去，我说了算', v: 2 },
-      { t: '愣一下，然后笑', v: 1 },
-      { t: '顺势坐下', v: -1 },
-      { t: '心跳加快，乖乖不动', v: -2 }
+    { dim: 'dom', q: '半夜十二点，他还在打游戏，明天要早起。', opts: [
+      { t: '我把电脑合上：「睡了。」', v: 2 },
+      { t: '提醒他两次，第三次真的生气了', v: 1 },
+      { t: '说了一句，就自己去睡了', v: -1 },
+      { t: '坐旁边陪着，困了也不催', v: -2 }
     ]},
-    { dim: 'sm', q: '他对你说「听话」——', opts: [
-      { t: '回他一句「你听我的」', v: 2 },
-      { t: '看心情', v: 1 },
-      { t: '会安静下来', v: -1 },
-      { t: '立刻照做，还想要下一句', v: -2 }
+    { dim: 'dom', q: '他忘了答应你的事，还一脸无辜。', opts: [
+      { t: '当场把话摆开，讲清楚下次怎么办', v: 2 },
+      { t: '说「我有点失望」，然后看他的反应', v: 1 },
+      { t: '心里堵着，但先不吭声', v: -1 },
+      { t: '说「没事」，然后自己消化', v: -2 }
     ]},
 
-    /* --- 同性 / 异性：5 题 --- */
-    { dim: 'ori', q: '刷到一张让你停下滑动的手的脸，通常是——', opts: [
-      { t: '同性', v: 2 },
-      { t: '偏同性多一点', v: 1 },
-      { t: '偏异性多一点', v: -1 },
-      { t: '异性', v: -2 }
+    /* ---------- S / M：4 题 ---------- */
+    { dim: 'sm', q: '他故意把你手里那杯奶茶举高，让你够不到。', opts: [
+      { t: '一把夺回来，顺手拍他一下', v: 2 },
+      { t: '假装生气，让他道歉', v: 1 },
+      { t: '踮脚去够，够不到就瞪他', v: -1 },
+      { t: '不抢了，仰头看着他', v: -2 }
     ]},
-    { dim: 'ori', q: '想象周末窝在沙发上看电影，旁边那个人——', opts: [
-      { t: '同性', v: 2 },
-      { t: '没想过，随缘', v: 0 },
-      { t: '异性', v: -2 },
-      { t: '都可以，看是谁', v: 0 }
+    { dim: 'sm', q: '走在路上，他忽然从后面把下巴搁在你肩上。', opts: [
+      { t: '回头，反手把他圈住', v: 2 },
+      { t: '笑着骂他一句「幼稚」', v: 1 },
+      { t: '站着没动，让他靠', v: -1 },
+      { t: '整个人僵住，心跳有点快', v: -2 }
     ]},
-    { dim: 'ori', q: '过去真正让你心动的瞬间，主角是——', opts: [
-      { t: '同性', v: 2 },
-      { t: '同性偏多', v: 1 },
-      { t: '异性偏多', v: -1 },
-      { t: '异性', v: -2 }
+    { dim: 'sm', q: '他把你按在沙发上，说「先别动」。', opts: [
+      { t: '翻身把他按住：「你才别动。」', v: 2 },
+      { t: '笑着推他：「干嘛啊。」', v: 1 },
+      { t: '真的不动了，看他下一步', v: -1 },
+      { t: '立刻安静下来，眼睛都不敢眨', v: -2 }
     ]},
-    { dim: 'ori', q: '朋友说要给你介绍对象，你更期待见到——', opts: [
-      { t: '同性', v: 2 },
-      { t: '同性多一点', v: 1 },
-      { t: '异性多一点', v: -1 },
-      { t: '异性', v: -2 }
+    { dim: 'sm', q: '他说「乖一点」，语气很轻。', opts: [
+      { t: '挑眉：「你再说一遍？」', v: 2 },
+      { t: '哼一声，不理他', v: 1 },
+      { t: '嘟囔一句，然后真的乖了', v: -1 },
+      { t: '耳朵一下热了，乖乖点头', v: -2 }
     ]},
-    { dim: 'ori', q: '「今天有点想你」这种话，你更想对谁说——', opts: [
+
+    /* ---------- 同性 / 异性：5 题 ---------- */
+    { dim: 'ori', q: '地铁上，对面站着一个让你多看了两眼的人。', opts: [
       { t: '同性', v: 2 },
       { t: '大多是同性', v: 1 },
       { t: '大多是异性', v: -1 },
       { t: '异性', v: -2 }
     ]},
+    { dim: 'ori', q: '朋友问「以后想跟什么样的人住一起」，你脑子里出现的是——', opts: [
+      { t: '同性', v: 2 },
+      { t: '同性偏多', v: 1 },
+      { t: '异性偏多', v: -1 },
+      { t: '异性', v: -2 }
+    ]},
+    { dim: 'ori', q: '想起真正让你心动的那一次。', opts: [
+      { t: '对方是同性', v: 2 },
+      { t: '同性偏多', v: 1 },
+      { t: '异性偏多', v: -1 },
+      { t: '对方是异性', v: -2 }
+    ]},
+    { dim: 'ori', q: '朋友说要介绍人给你认识，先把照片发过来了。', opts: [
+      { t: '更想点开同性那张', v: 2 },
+      { t: '同性那张看得久一点', v: 1 },
+      { t: '异性那张看得久一点', v: -1 },
+      { t: '更想点开异性那张', v: -2 }
+    ]},
+    { dim: 'ori', q: '深夜你特别想说一句「我今天很想你」。', opts: [
+      { t: '想对同性说', v: 2 },
+      { t: '大多是同性', v: 1 },
+      { t: '大多是异性', v: -1 },
+      { t: '想对异性说', v: -2 }
+    ]},
 
-    /* --- 主动度：4 题 --- */
-    { dim: 'act', q: '想他的时候——', opts: [
-      { t: '直接发消息', v: 2 },
-      { t: '先发个表情试探', v: 1 },
-      { t: '忍到对方先发', v: -1 },
-      { t: '等他来找我，等不到就算了', v: -2 }
+    /* ---------- 主动度：4 题 ---------- */
+    { dim: 'act', q: '你想他的时候，手机就在手里。', opts: [
+      { t: '直接打过去', v: 2 },
+      { t: '发一句「在干嘛」', v: 1 },
+      { t: '打了一大段，删掉，只发个表情', v: -1 },
+      { t: '放下手机，等他先找我', v: -2 }
     ]},
-    { dim: 'act', q: '周末想见他——', opts: [
-      { t: '直接说「今天出来」', v: 2 },
-      { t: '问他「今天有空吗」', v: 1 },
-      { t: '暗示他「好无聊啊」', v: -1 },
-      { t: '等他约我', v: -2 }
+    { dim: 'act', q: '周五下午，你很想周末见到他。', opts: [
+      { t: '直接说「周六出来」', v: 2 },
+      { t: '问「周末有安排吗」', v: 1 },
+      { t: '发一句「好无聊啊」，看他接不接', v: -1 },
+      { t: '什么都不说，等他约我', v: -2 }
     ]},
-    { dim: 'act', q: '吵架之后，谁先低头——', opts: [
-      { t: '我先，反正要解决', v: 2 },
-      { t: '看谁错', v: 1 },
+    { dim: 'act', q: '冷战第三天。', opts: [
+      { t: '我先发：「晚上聊聊。」', v: 2 },
+      { t: '我先服个软，但把话说清楚', v: 1 },
       { t: '等他先开口', v: -1 },
-      { t: '绝不先，除非他来哄我', v: -2 }
+      { t: '不可能先，除非他来哄我', v: -2 }
     ]},
-    { dim: 'act', q: '约会地点——', opts: [
-      { t: '我定，直接甩定位', v: 2 },
-      { t: '我提两个让他选', v: 1 },
-      { t: '他定，我配合', v: -1 },
-      { t: '他定，我完全不管', v: -2 }
+    { dim: 'act', q: '约会去哪吃，他问你想吃什么。', opts: [
+      { t: '直接定一家，发定位', v: 2 },
+      { t: '给两个选项让他挑', v: 1 },
+      { t: '说「都行」，让他定', v: -1 },
+      { t: '说「你定吧」，然后什么都不管', v: -2 }
     ]},
 
-    /* --- 表达欲：3 题 --- */
-    { dim: 'expr', q: '他夸你「好可爱」——', opts: [
-      { t: '有点别扭，我更想被说帅', v: 2 },
-      { t: '谢谢，笑一下', v: 1 },
-      { t: '挺开心的，让他再夸两句', v: -1 },
-      { t: '立刻害羞，耳朵红', v: -2 }
+    /* ---------- 表达欲：3 题 ---------- */
+    { dim: 'expr', q: '他看着你，忽然说「你怎么这么可爱」。', opts: [
+      { t: '皱眉：「说帅。」', v: 2 },
+      { t: '笑一下，没接话', v: 1 },
+      { t: '说「你今天嘴好甜」', v: -1 },
+      { t: '立刻低头，耳朵红到脖子', v: -2 }
     ]},
-    { dim: 'expr', q: '他发来一句「想你了」，你的回复——', opts: [
-      { t: '「行，那过来。」', v: 2 },
-      { t: '「我也想你，周末见？」', v: 1 },
-      { t: '「真的吗」，再补一句想他', v: -1 },
-      { t: '「呜呜我也想你，什么时候来抱我」', v: -2 }
+    { dim: 'expr', q: '他发来一句「想你了」。', opts: [
+      { t: '回「过来」', v: 2 },
+      { t: '回「周末见？」', v: 1 },
+      { t: '回「真的吗」，然后自己在那笑', v: -1 },
+      { t: '回「我也想你，抱抱」', v: -2 }
     ]},
-    { dim: 'expr', q: '想让他今晚陪你——', opts: [
+    { dim: 'expr', q: '今晚你想让他陪你，但他好像很忙。', opts: [
       { t: '直接说「今晚陪我」', v: 2 },
-      { t: '问「你今晚有事吗」', v: 1 },
-      { t: '发个委屈的表情', v: -1 },
-      { t: '什么都不说，等他自己发现', v: -2 }
+      { t: '问「你几点忙完」', v: 1 },
+      { t: '发一个可怜的表情包', v: -1 },
+      { t: '什么都不说，自己躺床上生闷气', v: -2 }
     ]}
   ];
 
@@ -1186,14 +1209,22 @@
     /* 折线图 */
     $('#linechart').innerHTML = buildLine(r.line);
 
-    /* 维度明细：名字 + 结论 + 百分比 + 双极标签 */
+    /* 维度明细：左右两极为两个取向，亮条按占比偏向对应一侧 */
     $('#rDims').innerHTML = DIMS.map(function (d) {
+      var p = r.pct[d.key];
+      var left = p;
+      var right = 100 - p;
       return '<div class="dim">' +
-               '<div class="dimhead"><span class="dn">' + d.name + '</span>' +
-                 '<span class="dv">' + verdictOf(d.key, r.pct[d.key]) + '</span>' +
-                 '<b>' + r.pct[d.key] + '%</b></div>' +
-               '<div class="dimtrack"><i data-w="' + r.pct[d.key] + '"></i></div>' +
-               '<div class="ends"><span>' + d.hi + '</span><span>' + d.lo + '</span></div>' +
+               '<div class="dimtop"><span class="dimname">' + d.name + '</span>' +
+                 '<span class="dimverdict">' + verdictOf(d.key, p) + '</span></div>' +
+               '<div class="dbar">' +
+                 '<span class="pole">' + d.hi + '<b>' + left + '%</b></span>' +
+                 '<div class="track2">' +
+                   '<span class="h l"><i style="width:' + left + '%"></i></span>' +
+                   '<span class="h r"><i style="width:' + right + '%"></i></span>' +
+                 '</div>' +
+                 '<span class="pole r"><b>' + right + '%</b>' + d.lo + '</span>' +
+               '</div>' +
              '</div>';
     }).join('');
 
@@ -1220,7 +1251,7 @@
     show('screen-result');
 
     window.requestAnimationFrame(function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.dimtrack i'), function (el) {
+      Array.prototype.forEach.call(document.querySelectorAll('.track2 i'), function (el) {
         el.style.width = el.getAttribute('data-w') + '%';
       });
     });
