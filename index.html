@@ -162,6 +162,8 @@
   }
   .btn.ghost:hover { background: #fff3e7; border-color: #f0cdb6; }
 
+  .modes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .modes .btn { flex: 0 1 auto; }
   .hint { margin: 16px 0 0; font-size: 12.5px; color: #c28d74; min-height: 18px; }
   .tiny { margin: 10px 0 0; font-size: 11.5px; color: #bfae9e; }
 
@@ -452,7 +454,7 @@
   <!-- ============ 封面 ============ -->
   <section class="screen" id="screen-intro">
     <div class="card intro">
-      <p class="eyebrow">20 题 · 6 个维度 · 约 2 分钟</p>
+      <p class="eyebrow">25 / 50 题 · 6 个维度 · 2–5 分钟</p>
       <h1 class="bigtitle">
         <span class="one">1</span><span class="vs">or</span><span class="zero">0</span>
       </h1>
@@ -465,7 +467,10 @@
         <span>1 / 0</span><span>控制 / 臣服</span><span>S / M</span>
         <span>同性 / 异性</span><span>主动度</span><span>表达欲</span>
       </div>
-      <button class="btn primary" id="startBtn">开始测试</button>
+      <div class="modes">
+        <button class="btn primary" id="startBtn">精简版 · 25 题</button>
+        <button class="btn ghost" id="startFull">常规版 · 50 题</button>
+      </div>
       <p class="hint" id="lastHint"></p>
       <p class="tiny">纯娱乐 · 没有标准答案 · 不服可以重测</p>
     </div>
@@ -536,7 +541,7 @@
         <button class="btn ghost" id="shareBtn" type="button">复制结果</button>
       </div>
     </div>
-    <p class="footer" id="rFoot">20 题 · 六维模型 · 娱乐向设计，不构成任何专业评估</p>
+    <p class="footer" id="rFoot">25 / 50 题 · 六维模型 · 娱乐向设计，不构成任何专业评估</p>
   </section>
 </main>
 
@@ -629,7 +634,7 @@
       { t: '我来安排怎么算', v: 2 }, { t: '我说清楚 AA', v: 1 },
       { t: '等别人算', v: -1 }, { t: '让别人去处理', v: -2 } ] },
 
-    /* ===== 强度 / 承受（sm） 12 题 ===== */
+    /* ===== 强度 / 承受（sm） 14 题 ===== */
     { dim: 'sm', q: '去鬼屋玩。', opts: [
       { t: '走最前面', v: 2 }, { t: '走中间', v: 1 },
       { t: '走后面', v: -1 }, { t: '抓着人闭眼', v: -2 } ] },
@@ -666,6 +671,13 @@
     { dim: 'sm', q: '有人突然抓住你的手腕。', opts: [
       { t: '反扣回去', v: 2 }, { t: '抽回来', v: 1 },
       { t: '愣一下', v: -1 }, { t: '心跳加快', v: -2 } ] },
+
+    { dim: 'sm', q: '有人从背后突然抱住你。', opts: [
+      { t: '反手抓住对方', v: 2 }, { t: '笑着转身', v: 1 },
+      { t: '愣住', v: -1 }, { t: '心跳加快', v: -2 } ] },
+    { dim: 'sm', q: '玩真心话大冒险，被要求闭眼等指令。', opts: [
+      { t: '我把规则改成我发指令', v: 2 }, { t: '配合着玩', v: 1 },
+      { t: '有点尴尬', v: -1 }, { t: '紧张到不敢动', v: -2 } ] },
 
     /* ===== 审美倾向（ori） 12 题 ===== */
     { dim: 'ori', q: '刷到街拍，你会多看一眼——', opts: [
@@ -890,8 +902,14 @@
     return '你更适合一个能替你做决定、也愿意照顾你感受的人。';
   }
 
-  var PICKS = { top: 4, dom: 3, sm: 3, ori: 4, act: 3, expr: 3 };
-  var TOTAL_Q = 20;
+  var MODES = {
+    lite: { label: '精简版', total: 25, core: 3,
+            quotas: { top: 5, dom: 4, sm: 4, ori: 4, act: 4, expr: 4 } },
+    full: { label: '常规版', total: 50, core: 5,
+            quotas: { top: 9, dom: 8, sm: 8, ori: 9, act: 8, expr: 8 } }
+  };
+  var mode = 'lite';
+  var TOTAL_Q = 25;
   var idx = 0;
   var answers = [];
   var busy = false;
@@ -915,18 +933,29 @@
     return c.slice(0, n);
   }
 
-  function newAttempt() {
+  function drawQuestions(m) {
     var pools = {};
     DIMS.forEach(function (d) { pools[d.key] = []; });
     QUESTIONS.forEach(function (q) { pools[q.dim].push(q); });
 
     var picked = [];
     DIMS.forEach(function (d) {
-      var pool = shuffle(pools[d.key].slice());
-      picked = picked.concat(pool.slice(0, PICKS[d.key] || 3));
+      var all = pools[d.key].slice();
+      var core = shuffle(all.slice(0, 6));      /* 每个维度前 6 道是核心题 */
+      var rest = shuffle(all.slice(6));
+      var need = m.quotas[d.key] || 3;
+      var take = core.slice(0, Math.min(m.core, need, core.length));
+      var fill = rest.concat(core.slice(take.length)).slice(0, need - take.length);
+      picked = picked.concat(take, fill);
     });
+    return shuffle(picked);
+  }
 
-    QDATA = shuffle(picked).map(function (q) {
+  function newAttempt() {
+    var picked = drawQuestions(MODES[mode]);
+    TOTAL_Q = picked.length;
+
+    QDATA = picked.map(function (q) {
       var optIdx = shuffle([0, 1, 2, 3]);
       return {
         dim: q.dim,
@@ -981,12 +1010,13 @@
   }
 
   /* ---------- 答题 ---------- */
-  function startQuiz() {
+  function startQuiz(m) {
+    if (m && MODES[m]) mode = m;
     idx = 0;
+    busy = false;
+    newAttempt();          /* 抽题 + 打乱题序和选项序 */
     answers = [];
     for (var i = 0; i < TOTAL_Q; i++) answers.push(null);
-    busy = false;
-    newAttempt();          /* 每次开始：题目顺序 + 选项顺序全部重洗 */
     show('screen-quiz');
     renderQuestion();
   }
@@ -1245,7 +1275,7 @@
     var ori = oriVerdict(r.pct.ori);
     var arch = archetypeOf(r.pct);
 
-    $('#rLabel').textContent = '综合结果 · 1 指数 ' + r.pct.top + '% · #' + attemptId;
+    $('#rLabel').textContent = '综合结果 · ' + MODES[mode].label + ' ' + TOTAL_Q + ' 题 · 1 指数 ' + r.pct.top + '% · #' + attemptId;
     $('#rTitle').textContent = arch + ' · ' + tier.name;
     $('#rSub').textContent = tier.sub;
 
@@ -1310,7 +1340,7 @@
 
     $('#rAdvice').textContent = tier.advice + '　' + ADVICE_POOL[Math.floor(Math.random() * ADVICE_POOL.length)];
 
-    $('#rFoot').textContent = '20 题 · 六维模型 · ' +
+    $('#rFoot').textContent = '25 / 50 题 · 六维模型 · ' +
       FOOTNOTES[Math.floor(Math.random() * FOOTNOTES.length)] +
       '（本局编号 #' + attemptId + '）';
 
@@ -1360,7 +1390,8 @@
   }
 
   /* ---------- 事件 ---------- */
-  $('#startBtn').addEventListener('click', startQuiz);
+  $('#startBtn').addEventListener('click', function () { startQuiz('lite'); });
+  $('#startFull').addEventListener('click', function () { startQuiz('full'); });
   $('#againBtn').addEventListener('click', startQuiz);
   $('#backBtn').addEventListener('click', goBack);
   $('#shareBtn').addEventListener('click', function () {
