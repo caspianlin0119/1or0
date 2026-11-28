@@ -167,6 +167,34 @@
   .hint { margin: 16px 0 0; font-size: 12.5px; color: #c28d74; min-height: 18px; }
   .tiny { margin: 10px 0 0; font-size: 11.5px; color: #bfae9e; }
 
+  /* ---------- 首页 ---------- */
+  .hero { text-align: center; }
+  .modepick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 16px; }
+
+  .mcard {
+    position: relative; text-align: left; cursor: pointer; font: inherit; color: #5a4335;
+    background: #fffaf4; border: 1px solid #f0e1d2; border-radius: 18px;
+    padding: 13px 14px 12px;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .mcard:hover { transform: translateY(-1px); border-color: #f3c1a4; }
+  .mcard.on {
+    border-color: #ef9c78;
+    background: linear-gradient(140deg, #ffefe1, #fde8ef);
+    box-shadow: 0 14px 28px -20px rgba(224, 124, 86, 0.95);
+  }
+  .mcard .mtag { display: block; font-size: 10px; letter-spacing: 0.14em; color: #bb9179; margin-bottom: 6px; }
+  .mcard b { display: block; font-size: 26px; line-height: 1; font-weight: 800; color: #5a4335; }
+  .mcard b small { font-size: 12px; font-weight: 600; color: #a89280; margin-left: 2px; }
+  .mcard i { display: block; font-style: normal; font-size: 11.5px; color: #a89280; margin-top: 6px; }
+  .mcard em { display: block; font-style: normal; font-size: 11px; color: #c49b85; margin-top: 2px; }
+  .mcard.on::after {
+    content: ''; position: absolute; right: 12px; top: 12px; width: 8px; height: 8px;
+    border-radius: 50%; background: #ef9c78; box-shadow: 0 0 0 3px rgba(239, 156, 120, 0.22);
+  }
+
+  .btn.wide { width: 100%; margin-top: 2px; }
+
   /* ---------- 答题 ---------- */
   .topbar { display: flex; align-items: center; gap: 14px; margin: 0 4px 14px; }
   .progress {
@@ -454,24 +482,45 @@
   <!-- ============ 封面 ============ -->
   <section class="screen" id="screen-intro">
     <div class="card intro">
-      <p class="eyebrow">15 / 25 / 50 / 100 题 · 4 维 8 轴</p>
-      <h1 class="bigtitle">
-        <span class="one">1</span><span class="vs">or</span><span class="zero">0</span>
-      </h1>
-      <p class="sub">
-        题库 150 道，按版本抽 15 / 25 / 50 / 100 题，<br>
-        都是些不痛不痒的日常选择。<br>
-        做完出一份八轴可视化报告。
-      </p>
-      <div class="dimchips">
-        <span>1 / 0</span><span>控制 / 臣服</span><span>S / M</span><span>同性 / 异性</span>
+      <div class="hero">
+        <p class="eyebrow">属性测试 · 150 题库 · 八轴画像</p>
+        <h1 class="bigtitle">
+          <span class="one">1</span><span class="vs">or</span><span class="zero">0</span>
+        </h1>
+        <p class="sub">
+          不是问卷，是一份关于你的说明书。<br>
+          从 150 道生活小题里随机抽，四根轴、八个方向。
+        </p>
       </div>
-      <div class="modes">
-        <button class="btn primary" id="startBtn">精简版 · 25 题</button>
-        <button class="btn ghost" id="startFull">常规版 · 50 题</button>
-        <button class="btn ghost" id="startMini">极简版 · 15 题</button>
-        <button class="btn ghost" id="startMax">完整版 · 100 题</button>
+
+      <div class="modepick" id="modePick">
+        <button type="button" class="mcard" data-mode="mini">
+          <span class="mtag">MINI</span>
+          <b>15<small>题</small></b>
+          <i>约 1 分钟</i>
+          <em>随手发朋友</em>
+        </button>
+        <button type="button" class="mcard on" data-mode="lite">
+          <span class="mtag">LITE · 推荐</span>
+          <b>25<small>题</small></b>
+          <i>约 2 分钟</i>
+          <em>够用，也够准</em>
+        </button>
+        <button type="button" class="mcard" data-mode="full">
+          <span class="mtag">FULL</span>
+          <b>50<small>题</small></b>
+          <i>约 5 分钟</i>
+          <em>结果更稳</em>
+        </button>
+        <button type="button" class="mcard" data-mode="max">
+          <span class="mtag">MAX</span>
+          <b>100<small>题</small></b>
+          <i>约 10 分钟</i>
+          <em>每轴 25 题</em>
+        </button>
       </div>
+
+      <button class="btn primary wide" id="startBtn">开始测试</button>
       <p class="hint" id="lastHint"></p>
       <p class="tiny">纯娱乐 · 没有标准答案 · 不服可以重测</p>
     </div>
@@ -1620,10 +1669,16 @@
   }
 
   /* ---------- 事件 ---------- */
-  $('#startBtn').addEventListener('click', function () { startQuiz('lite'); });
-  $('#startFull').addEventListener('click', function () { startQuiz('full'); });
-  $('#startMini').addEventListener('click', function () { startQuiz('mini'); });
-  $('#startMax').addEventListener('click', function () { startQuiz('max'); });
+  var selectedMode = 'lite';
+  Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (card) {
+    card.addEventListener('click', function () {
+      selectedMode = card.getAttribute('data-mode') || 'lite';
+      Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (c) {
+        c.classList.toggle('on', c === card);
+      });
+    });
+  });
+  $('#startBtn').addEventListener('click', function () { startQuiz(selectedMode); });
   $('#againBtn').addEventListener('click', startQuiz);
   $('#backBtn').addEventListener('click', goBack);
   $('#shareBtn').addEventListener('click', function () {
