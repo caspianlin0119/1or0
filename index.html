@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fdf7f0">
-<title>1 还是 0 · 六维取向测试</title>
+<title>属性测试</title>
 <meta name="description" content="60 道题库，15 / 25 / 50 题三档，测你的 1/0、控制与臣服、S/M、性取向，出蛛网图和折线统计图。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="1 还是 0 · 六维取向测试">
+<meta property="og:title" content="属性测试">
 <meta property="og:description" content="20 题（都是生活里的小事），六个维度，出可视化报告：蛛网图 + 折线统计图。">
 <meta property="og:site_name" content="1 or 0">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="1 还是 0 · 六维取向测试">
+<meta name="twitter:title" content="属性测试">
 <meta name="twitter:description" content="20 题（都是生活里的小事），六个维度，出可视化报告：蛛网图 + 折线统计图。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
 <style>
@@ -97,8 +97,10 @@
   }
 
   .bigtitle {
-    margin: 0 0 14px;
-    font-size: clamp(44px, 12vw, 62px);
+    margin: 0 0 18px;
+    font-size: clamp(40px, 11vw, 56px);
+    letter-spacing: 0.1em;
+    color: #5a4335;
     line-height: 1;
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -483,45 +485,37 @@
   <section class="screen" id="screen-intro">
     <div class="card intro">
       <div class="hero">
-        <p class="eyebrow">一点私人的小事</p>
-        <h1 class="bigtitle">
-          <span class="one">1</span><span class="vs">or</span><span class="zero">0</span>
-        </h1>
-        <p class="sub">
-          深夜的电梯、点单的那三秒，<br>
-          还有别人先开口之前，你心里已经有的那个答案。<br>
-          没有对错，只有你习惯的样子。
-        </p>
+        <h1 class="bigtitle">属性测试</h1>
       </div>
 
       <div class="modepick" id="modePick">
         <button type="button" class="mcard" data-mode="mini">
           <span class="mtag">MINI</span>
           <b>15<small>题</small></b>
-          <i>随手玩玩</i>
+          <i>随便点点</i>
         </button>
         <button type="button" class="mcard on" data-mode="lite">
           <span class="mtag">LITE · 推荐</span>
           <b>25<small>题</small></b>
-          <i>刚刚好</i>
+          <i>差不多够用</i>
         </button>
         <button type="button" class="mcard" data-mode="full">
           <span class="mtag">FULL</span>
           <b>50<small>题</small></b>
-          <i>认真一点</i>
+          <i>认真来一遍</i>
         </button>
         <button type="button" class="mcard" data-mode="max">
           <span class="mtag">MAX</span>
           <b>100<small>题</small></b>
-          <i>想彻底搞清楚</i>
+          <i>我劝你别</i>
         </button>
       </div>
 
       <button class="btn primary wide" id="startBtn">开始测试</button>
       <p class="hint" id="lastHint"></p>
-      <p class="tiny">题目随机抽 · 结果只描述倾向 · 不服可以重测</p>
+      <p class="tiny">题目每次不一样 · 结果当个乐子看 · 不服可以重测</p>
     </div>
-    <p class="footer">结果只描述倾向，不定义你是谁。</p>
+    <p class="footer">它说明不了你是谁，只能说明你这次怎么选。</p>
   </section>
 
   <!-- ============ 答题 ============ -->
@@ -1089,64 +1083,64 @@
   var TIERS = [
     {
       min: 80, label: '纯 1', name: '铁血老 1',
-      sub: '气场先到，人后到',
-      desc: '你是那种一进门气场先到的人。做决定不拖，喜欢就直说，讨厌也不装。你不太会撒娇，也不太会示弱，因为在你看来，把事扛住比把话说软更重要。跟你在一起的人通常挺安心——前提是他接得住你那句「没事，有我」。',
-      advice: '偶尔把「我来」换成「帮我一下」，你会发现被照顾也没那么难。',
-      tags: ['#掌控感', '#嘴硬心软', '#不动声色']
+      sub: '看起来不好惹，实际上也不好惹',
+      desc: '你先到、你先付、你先低头道歉，反正事都是你先做。别人还没开口，你已经在心里把事情安排完了。有人管这叫可靠，也有人问你是不是有点拧。',
+      advice: '偶尔把「我来」咽回去，看看天会不会塌。',
+      tags: ['#先到的人', '#嘴硬', '#不撒娇']
     },
     {
       min: 60, label: '偏 1', name: '温柔攻',
-      sub: '外柔内定，嘴上随便心里有数',
-      desc: '你不是那种压着人走的类型，你的「1」藏在细节里：先递水、先到楼下、先开口道歉。你愿意主导，但不介意对方也有主见。别人以为你随和好说话，其实你心里早就有了答案，只是在等一个合适的时机把它讲出来。',
-      advice: '你已经很会照顾人了，记得也让人照顾你一次。',
-      tags: ['#不动声色', '#细节控', '#情绪稳定']
+      sub: '嘴上随便，心里早定了',
+      desc: '你不凶，但你说的话往往就是最后那句话。你会先问对方想吃什么，然后在他犹豫的时候把单下了。有人以为你好说话，其实你只是懒得吵。',
+      advice: '你很会照顾人了，偶尔也让人照顾你一次，不会死。',
+      tags: ['#不吵不代表没主意', '#细节怪', '#稳']
     },
     {
       min: 40, label: '0.5', name: '可 1 可 0',
-      sub: '薛定谔的 1，看对象切换状态',
-      desc: '你是那种看对象切换状态的人。遇到更强势的，你能安心当被照顾的那个；遇到更需要人的，你又能立刻撑起来。不是你善变，是你对关系的适配度太高。唯一的缺点是：有时候你自己也搞不清，今天到底想当哪一个。',
-      advice: '不用每次都配合对方——先说一次「我今天想被哄」，试试。',
-      tags: ['#薛定谔的1', '#随对象变形', '#弹性极佳']
+      sub: '看对面是谁',
+      desc: '对面弱一点，你就顶上去；对面强一点，你立刻躺平，而且躺得挺舒服。你自己也说不太清今天算哪一个，反正看感觉。',
+      advice: '别每次都配合对方，先说你今天想怎么样。',
+      tags: ['#看人下菜', '#弹性好', '#随缘']
     },
     {
       min: 20, label: '偏 0', name: '会撒娇的受',
-      sub: '嘴上说随便，其实比谁都挑',
-      desc: '你很清楚自己要什么：一个能让你安心卸力的人。你不排斥主动，但你更喜欢被安排、被惦记、被优先。你的撒娇不是技巧，是本能——而且效果通常很好。别人看着你软，其实你挑人比谁都准。',
-      advice: '想要什么就直接讲，你的直球比暗示有效十倍。',
-      tags: ['#被偏爱体质', '#嘴上说随便', '#其实很挑']
+      sub: '嘴上说随便，其实很挑',
+      desc: '你不排斥主动，但更喜欢被安排。有人记得你不吃香菜、记得你怕冷，这件事比什么情话都管用。你撒起娇来不心虚，这是天赋。',
+      advice: '想要什么就直接讲，比暗示有用十倍。',
+      tags: ['#被记得就开心', '#挑', '#嘴甜']
     },
     {
       min: 0, label: '纯 0', name: '纯血 0 · 团宠',
-      sub: '被偏爱的那个，也是需要被抱的那个',
-      desc: '你的天赋是让人想照顾你。你会示弱、会示爱、会诚实地讲「我需要你」，这在这个人人硬撑的年代其实很稀缺。你不缺人喜欢，你缺的是一个不会让你一直等的人。被抱在怀里、不用看路——这就是你想要的浪漫。',
-      advice: '依赖不是缺点，但记得留一点力气给自己。',
-      tags: ['#团宠', '#情绪诚实', '#需要被抱']
+      sub: '被偏爱的那个',
+      desc: '你很会示弱，也很会讲「我需要你」，这两件事很多人一辈子学不会。你不缺人喜欢，缺的是一个不用你一直等的人。',
+      advice: '依赖不是毛病，但记得留一点力气给自己。',
+      tags: ['#团宠', '#实话实说', '#要被抱']
     }
   ];
 
   /* ---------- 各维度结论 ---------- */
   function domVerdict(p) {
-    if (p >= 75) return { label: '纯 Dom', text: '你天然想拿主意。规则、节奏、边界，你都希望由自己来定，而且你会真的去检查。' };
-    if (p >= 60) return { label: '偏 Dom', text: '多数时候你想主导，也愿意为对的人让出一点位置——但方向盘最后还在你手里。' };
-    if (p >= 40) return { label: 'Switch', text: '你能在控制与被控制之间自由切换。对面是谁，比你今天想当谁更重要。' };
-    if (p >= 25) return { label: '偏 Sub', text: '你更想有人替你做决定，把选择权和压力一起接走，你只需要点头。' };
-    return { label: '纯 Sub', text: '把方向盘交出去这件事本身，就让你安心。被安排好、被确认、被允许放空，是你要的亲密。' };
+    if (p >= 75) return { label: '纯 Dom', text: '规矩你定，而且你真的会去检查。别人嫌你管得多，你只是受不了事情乱着。' };
+    if (p >= 60) return { label: '偏 Dom', text: '大多数时候你想做主，遇到更硬的人也让半步，但方向盘最后还在你手上。' };
+    if (p >= 40) return { label: 'Switch', text: '你能当说了算的那个，也能当听话的那个。看对面是谁，也看你那天累不累。' };
+    if (p >= 25) return { label: '偏 Sub', text: '你更想有人替你做决定，把选择和压力一起接走，你点头就行。' };
+    return { label: '纯 Sub', text: '把方向盘交出去，你反而松一口气。被安排好、被确认，这就是你要的亲密。' };
   }
 
   function smVerdict(p) {
-    if (p >= 75) return { label: '纯 S', text: '你享受掌控力度的那一方，节奏、深浅都由你说了算，而且你会看着对方的反应调整。' };
-    if (p >= 60) return { label: '偏 S', text: '你偏好主动的那一侧，但不会只顾自己——对方的反馈是你判断分寸的依据。' };
-    if (p >= 40) return { label: '可 S 可 M', text: '两边你都想过，甚至都试过。位置随对象和氛围流动，不被固定在一个标签里。' };
-    if (p >= 25) return { label: '偏 M', text: '你更享受被掌控的那一侧。轻微的失控、被按住、被规定动作，反而让你更投入。' };
-    return { label: '纯 M', text: '被按住、被安排、被一句「别动」定住——这就是你的开关。交出控制权带来的不是恐惧，是松一口气。' };
+    if (p >= 75) return { label: '纯 S', text: '力度、节奏你说了算，而且你会盯着对方的反应调。' };
+    if (p >= 60) return { label: '偏 S', text: '你更喜欢当主动那一方，但不会只顾自己。' };
+    if (p >= 40) return { label: '可 S 可 M', text: '两边你都想过，可能也都试过。位置随人流动，你不觉得这有什么问题。' };
+    if (p >= 25) return { label: '偏 M', text: '被按住、被规定动作，你反而更投入。' };
+    return { label: '纯 M', text: '一句「别动」就能让你安静下来。交出控制权对你来说不是害怕，是放松。' };
   }
 
   function oriVerdict(p) {
-    if (p >= 75) return { label: '同性向', text: '心动几乎只对同性发生，异性更像是朋友或者同事的位置。' };
-    if (p >= 60) return { label: '偏同性', text: '大多数时候被同性吸引，偶尔也会有个别人打破你的例外。' };
-    if (p >= 40) return { label: '双性向', text: '两边都可能。你更在意的是那个人是谁，而不是他属于哪个性别。' };
-    if (p >= 25) return { label: '偏异性', text: '多数时候被异性吸引，对同性的心动更像是欣赏或者好奇。' };
-    return { label: '异性向', text: '心动基本来自异性，同性关系对你来说更像牢靠的友谊。' };
+    if (p >= 75) return { label: '同性向', text: '心动基本只发生在同性身上，异性更像同事或者朋友。' };
+    if (p >= 60) return { label: '偏同性', text: '大多时候被同性吸引，偶尔有个例外。' };
+    if (p >= 40) return { label: '双性向', text: '两边都可能，你更在意那个人是谁。' };
+    if (p >= 25) return { label: '偏异性', text: '多数时候被异性吸引，对同性的心动更像欣赏。' };
+    return { label: '异性向', text: '心动基本来自异性，同性关系更像铁哥们。' };
   }
 
   function verdictOf(key, p) {
@@ -1159,10 +1153,10 @@
   /* 适配关系的一句话 */
   function fitText(pDom, pSm) {
     var d = pDom >= 60, s = pSm >= 60;
-    if (d && s) return '你更适合一个愿意被安排、也享受你掌控节奏的人。';
-    if (d && !s) return '你更适合一个同样有主见、能跟你商量着来的人。';
-    if (!d && s) return '你更适合一个有主意、愿意握方向盘的人——而力度由你来给。';
-    return '你更适合一个能替你做决定、也愿意照顾你感受的人。';
+    if (d && s) return '适合你的是那种愿意被你安排、还挺享受的人。';
+    if (d && !s) return '适合你的是那种有主见、能跟你顶两句又不记仇的人。';
+    if (!d && s) return '适合你的是那种能拿主意、也接得住你情绪的人。';
+    return '适合你的是那种愿意替你做决定、又不嫌你黏的人。';
   }
 
   var MODES = {
@@ -1238,31 +1232,28 @@
 
   /* 随机标签池：让每次结果的标签组合都不一样 */
   var TAG_POOL = [
-    '#掌控感', '#嘴硬心软', '#不动声色', '#细节控', '#情绪稳定', '#被偏爱体质',
-    '#嘴上说随便', '#其实很挑', '#团宠', '#情绪诚实', '#需要被抱', '#薛定谔的1',
-    '#随对象变形', '#弹性极佳', '#慢热', '#吃软不吃硬', '#要面子', '#嘴甜心软',
-    '#一边清醒一边上头', '#理智挂', '#装不在乎', '#安全感驱动', '#界限感清楚',
-    '#会主动但不黏', '#看起来很稳', '#其实很缺人陪'
+    '#嘴硬', '#先道歉的人', '#不主动也不拒绝', '#看起来很稳', '#其实很缺人陪',
+    '#吃软不吃硬', '#慢热', '#装不在乎', '#记仇但不翻旧账', '#会照顾人',
+    '#不太会拒绝', '#有点控制欲', '#爱面子', '#懒得吵', '#怕冷',
+    '#情绪来得快去得也快', '#人群里话不多', '#熟了之后很吵', '#需要被确认',
+    '#不太会撒娇', '#一被夸就脸红', '#硬撑型'
   ];
 
-  /* 随机建议池 */
   var ADVICE_POOL = [
-    '把「随便」换成一个具体选项，你会发现对方松一口气。',
-    '你不需要每次都先低头，偶尔让对方来找你。',
-    '想被照顾的时候，说「今天你安排」，比生闷气有效。',
-    '别用忙碌掩盖需求，你需要人的时候是可以说的。',
-    '你的边界感很好，记得也给别人一个靠近的机会。',
-    '把「我没事」换成「我有点难过」，关系会更近。',
-    '喜欢就说，别等到对方先开口——你等得起，机会等不起。',
-    '允许自己在安全的人面前软弱一次，不会掉价。'
+    '别老说「随便」，说一次具体的，对方会松口气。',
+    '你不需要每次都先低头。',
+    '想被哄就说想被哄，猜谜很累。',
+    '把「我没事」换成「我有点难过」，会好一点。',
+    '你边界感很好，也给人家一个靠近的机会。',
+    '别拿忙当借口，你需要人的时候可以说。',
+    '喜欢就说，别等对方先开口。'
   ];
 
-  /* 每次结果随机挑的一些小注脚 */
   var FOOTNOTES = [
-    '本局倾向指数只反映这一次的选择。',
-    '同一个问题，心情不同答案会不一样——这很正常。',
-    '结果会随你最近的状态浮动，隔一段时间再测一次看看。',
-    '没有正确答案，只有此刻更接近你的那个选项。'
+    '这一局的选择，只是今天的你。',
+    '心情不一样，答案就不一样，很正常。',
+    '隔一段时间再测，可能会变。',
+    '没有标准答案，只有你更习惯的那个。'
   ];
 
   for (var z = 0; z < TOTAL_Q; z++) answers.push(null);
@@ -1568,8 +1559,8 @@
 
     $('#rDesc').textContent = tier.desc;
 
-    $('#rSummary').textContent = '一句话：角色是「' + tier.label + '」，权力上：' + dom.label +
-      '，力度上：' + sm.label + '，心动对象：' + ori.label + '。' + fitText(r.pct.dom, r.pct.sm);
+    $('#rSummary').textContent = '说人话：你偏「' + tier.label + '」，控制欲这边算' + dom.label +
+      '，力度上是' + sm.label + '，心动对象' + ori.label + '。' + fitText(r.pct.dom, r.pct.sm);
 
     /* 蛛网图 */
     var radarVals = OCTA.map(function (o) {
