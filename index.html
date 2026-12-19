@@ -196,6 +196,9 @@
   }
 
   .btn.wide { width: 100%; margin-top: 2px; }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a89280; margin-top: 5px; }
+  .gpick b { font-size: 24px; letter-spacing: 0.08em; }
+  .foot { margin: 14px 0 0; }
 
   /* ---------- 答题 ---------- */
   .topbar { display: flex; align-items: center; gap: 14px; margin: 0 4px 14px; }
@@ -516,6 +519,28 @@
       <p class="tiny">题目每次不一样 · 结果当个乐子看 · 不服可以重测</p>
     </div>
     <p class="footer">它说明不了你是谁，只能说明你这次怎么选。</p>
+  </section>
+
+  <!-- ============ 先问性别 ============ -->
+  <section class="screen" id="screen-gender" hidden>
+    <div class="card intro">
+      <div class="hero">
+        <h1 class="bigtitle" style="font-size:clamp(32px,8.5vw,44px)">先问一句</h1>
+        <p class="sub">你是——</p>
+      </div>
+      <div class="modepick gpick" id="genderPick">
+        <button type="button" class="mcard" data-g="男">
+          <span class="mtag">BOY</span>
+          <b>男生</b>
+        </button>
+        <button type="button" class="mcard" data-g="女">
+          <span class="mtag">GIRL</span>
+          <b>女生</b>
+        </button>
+      </div>
+      <p class="tiny">只用来算题目里的「同性 / 异性」，不影响别的</p>
+      <p class="foot"><button class="btn ghost" id="genderBack" type="button">← 返回</button></p>
+    </div>
   </section>
 
   <!-- ============ 答题 ============ -->
@@ -967,9 +992,6 @@
     { dim: 'ori', q: '被表白时先浮现的是——', opts: [
       { t: '一个男生', v: 2 }, { t: '说不好', v: 1 },
       { t: '一个女生', v: -1 }, { t: '当然是女生', v: -2 } ] },
-    { dim: 'ori', q: '你更想成为什么样的人。', opts: [
-      { t: '有少年感的人', v: 2 }, { t: '中性的人', v: 1 },
-      { t: '温柔的人', v: -1 }, { t: '明艳的人', v: -2 } ] },
     { dim: 'ori', q: '你常看的博主。', opts: [
       { t: '男性博主', v: 2 }, { t: '中性风格', v: 1 },
       { t: '女性博主', v: -1 }, { t: '女团爱豆', v: -2 } ] },
@@ -994,15 +1016,9 @@
     { dim: 'ori', q: '你相册里存得最多的是——', opts: [
       { t: '男模', v: 2 }, { t: '风景', v: 1 },
       { t: '女模', v: -1 }, { t: '女团', v: -2 } ] },
-    { dim: 'ori', q: '谁的身材让你羡慕。', opts: [
-      { t: '宽肩', v: 2 }, { t: '匀称', v: 1 },
-      { t: '纤细', v: -1 }, { t: '曲线', v: -2 } ] },
     { dim: 'ori', q: '谁的穿搭你会照着买。', opts: [
       { t: '男生同款', v: 2 }, { t: '中性同款', v: 1 },
       { t: '女生同款', v: -1 }, { t: '甜妹同款', v: -2 } ] },
-    { dim: 'ori', q: '看小说你代入谁。', opts: [
-      { t: '男主角', v: 2 }, { t: '旁白', v: 1 },
-      { t: '女主角', v: -1 }, { t: '女配', v: -2 } ] },
     { dim: 'ori', q: '演唱会你更想看。', opts: [
       { t: '男歌手', v: 2 }, { t: '乐队', v: 1 },
       { t: '女歌手', v: -1 }, { t: '女团', v: -2 } ] },
@@ -1018,9 +1034,6 @@
     { dim: 'ori', q: '相亲对象你更想见。', opts: [
       { t: '男生', v: 2 }, { t: '都行', v: 1 },
       { t: '女生', v: -1 }, { t: '一定是女生', v: -2 } ] },
-    { dim: 'ori', q: '你磕的 CP 多是——', opts: [
-      { t: '男×男', v: 2 }, { t: '群像', v: 1 },
-      { t: '男×女', v: -1 }, { t: '女×女', v: -2 } ] },
     { dim: 'ori', q: '你对谁的外表更挑剔。', opts: [
       { t: '男生', v: 2 }, { t: '都行', v: 1 },
       { t: '女生', v: -1 }, { t: '一定是女生', v: -2 } ] },
@@ -1135,19 +1148,27 @@
     return { label: '纯 M', text: '一句「别动」就能让你安静下来。交出控制权对你来说不是害怕，是放松。' };
   }
 
-  function oriVerdict(p) {
-    if (p >= 75) return { label: '同性向', text: '心动基本只发生在同性身上，异性更像同事或者朋友。' };
-    if (p >= 60) return { label: '偏同性', text: '大多时候被同性吸引，偶尔有个例外。' };
-    if (p >= 40) return { label: '双性向', text: '两边都可能，你更在意那个人是谁。' };
-    if (p >= 25) return { label: '偏异性', text: '多数时候被异性吸引，对同性的心动更像欣赏。' };
-    return { label: '异性向', text: '心动基本来自异性，同性关系更像铁哥们。' };
+  function oriVerdict(same, opp, bi) {
+    var tot = Math.max(1, same + opp + bi);
+    var s = same / tot, o = opp / tot, b = bi / tot;
+    if (b >= 0.4 || (s >= 0.3 && o >= 0.3)) {
+      return { label: '双性向', text: '两边你都可能心动。你更在意那个人是谁，而不是他属于哪个性别。' };
+    }
+    if (s > o) {
+      return s >= 0.75
+        ? { label: '同性向', text: '心动基本只发生在同性身上，异性更像同事或者朋友。' }
+        : { label: '偏同性', text: '大多时候被同性吸引，偶尔有个人让你破了例。' };
+    }
+    return o >= 0.75
+      ? { label: '异性向', text: '心动基本来自异性，同性关系更像一起长大的哥们。' }
+      : { label: '偏异性', text: '多数时候被异性吸引，对同性的心动更像欣赏。' };
   }
 
   function verdictOf(key, p) {
     if (key === 'top') return tierOf(p).label;
     if (key === 'dom') return domVerdict(p).label;
     if (key === 'sm') return smVerdict(p).label;
-    return oriVerdict(p).label;
+    return '';
   }
 
   /* 适配关系的一句话 */
@@ -1170,6 +1191,7 @@
             quotas: { top: 25, dom: 25, sm: 25, ori: 25 } }
   };
   var mode = 'lite';
+  var userGender = null;
   var TOTAL_Q = 25;
   var idx = 0;
   var answers = [];
@@ -1261,7 +1283,7 @@
   var $ = function (sel) { return document.querySelector(sel); };
 
   function show(id) {
-    ['screen-intro', 'screen-quiz', 'screen-result'].forEach(function (s) {
+    ['screen-intro', 'screen-gender', 'screen-quiz', 'screen-result'].forEach(function (s) {
       document.getElementById(s).hidden = (s !== id);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1344,16 +1366,38 @@
   }
 
   /* ---------- 计分 ---------- */
+  function targetOf(txt) {
+    if (/中性|都行|说不清|说不好|没想过|谁都可以|谁都行|都点开|谁旁边都行|风景|插画|旁白|群像|乐队|构图|匀称/.test(txt)) return 'b';
+    if (/男|少年|宽肩/.test(txt)) return 'm';
+    if (/女|妹|闺蜜|柔|甜|明艳|纤细|曲线|姐/.test(txt)) return 'f';
+    return 'b';
+  }
+
   function compute() {
     var pos = {};
     var neg = {};
     var cnt = {};
     DIMS.forEach(function (d) { pos[d.key] = 0; neg[d.key] = 0; cnt[d.key] = 0; });
 
+    var samePts = 0, oppPts = 0, biPts = 0, oriN = 0;
+
     QDATA.forEach(function (q, i) {
       var oi = answers[i];
-      var v = (oi === null || oi === undefined) ? 0 : q.opts[oi].v;
+      var o = (oi === null || oi === undefined) ? null : q.opts[oi];
+      var v = o ? o.v : 0;
       cnt[q.dim] += 1;
+
+      if (q.dim === 'ori') {
+        oriN += 1;
+        if (o) {
+          var tgt = targetOf(o.t);
+          var a = Math.abs(v);
+          if (tgt === 'b') biPts += a;
+          else if ((tgt === 'm' && userGender === '男') || (tgt === 'f' && userGender === '女')) samePts += a;
+          else oppPts += a;
+        }
+      }
+
       if (v > 0) pos[q.dim] += v;
       else if (v < 0) neg[q.dim] += -v;
     });
@@ -1368,6 +1412,13 @@
       };
       pct[d.key] = Math.round((pos[d.key] - neg[d.key] + base) / (base * 2) * 100);
     });
+
+    var ob = Math.max(1, oriN * 2);
+    pole.ori = {
+      pos: Math.round(samePts / ob * 100),
+      neg: Math.round(oppPts / ob * 100),
+      bi: Math.round(biPts / ob * 100)
+    };
 
     var line = QDATA.map(function (q, i) {
       var oi = answers[i];
@@ -1539,7 +1590,7 @@
     var tier = tierOf(r.pct.top);
     var dom = domVerdict(r.pct.dom);
     var sm = smVerdict(r.pct.sm);
-    var ori = oriVerdict(r.pct.ori);
+    var ori = oriVerdict(r.pole.ori.pos, r.pole.ori.neg, r.pole.ori.bi);
     var arch = archetypeOf(r.pct);
 
     $('#rLabel').textContent = '综合结果 · ' + MODES[mode].label + ' ' + TOTAL_Q + ' 题 · 1 指数 ' + r.pct.top + '% · #' + attemptId;
@@ -1554,8 +1605,8 @@
         '</span><span class="vp">Dom ' + r.pole.dom.pos + '% · Sub ' + r.pole.dom.neg + '%</span></div>' +
       '<div class="vcell mid"><span class="vk">S / M 倾向</span><span class="vv">' + sm.label +
         '</span><span class="vp">S ' + r.pole.sm.pos + '% · M ' + r.pole.sm.neg + '%</span></div>' +
-      '<div class="vcell"><span class="vk">同性 / 异性</span><span class="vv">' + ori.label +
-        '</span><span class="vp">同性 ' + r.pole.ori.pos + '% · 异性 ' + r.pole.ori.neg + '%</span></div>';
+      '<div class="vcell"><span class="vk">取向 · 按你的性别算</span><span class="vv">' + ori.label +
+        '</span><span class="vp">同性 ' + r.pole.ori.pos + '% · 双性 ' + r.pole.ori.bi + '% · 异性 ' + r.pole.ori.neg + '%</span></div>';
 
     $('#rDesc').textContent = tier.desc;
 
@@ -1578,7 +1629,7 @@
       var right = r.pole[d.key].neg;
       return '<div class="dim">' +
                '<div class="dimtop"><span class="dimname">' + d.name + '</span>' +
-                 '<span class="dimverdict">' + verdictOf(d.key, p) + '</span></div>' +
+                 '<span class="dimverdict">' + (d.key === 'ori' ? ori.label : verdictOf(d.key, p)) + '</span></div>' +
                '<div class="dbar">' +
                  '<span class="pole">' + d.hi + '<b>' + left + '%</b></span>' +
                  '<div class="track2">' +
@@ -1588,6 +1639,9 @@
                  '</div>' +
                  '<span class="pole r"><b>' + right + '%</b>' + d.lo + '</span>' +
                '</div>' +
+               (d.key === 'ori'
+                 ? '<div class="ends"><span>同性 ' + r.pole.ori.pos + '%</span><span>双性 ' + r.pole.ori.bi + '%</span><span>异性 ' + r.pole.ori.neg + '%</span></div>'
+                 : '') +
              '</div>';
     }).join('');
 
@@ -1666,8 +1720,16 @@
       });
     });
   });
-  $('#startBtn').addEventListener('click', function () { startQuiz(selectedMode); });
-  $('#againBtn').addEventListener('click', startQuiz);
+  function openGender() { show('screen-gender'); }
+  $('#startBtn').addEventListener('click', function () { openGender(); });
+  $('#againBtn').addEventListener('click', function () { openGender(); });
+  $('#genderBack').addEventListener('click', function () { show('screen-intro'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#genderPick .mcard'), function (card) {
+    card.addEventListener('click', function () {
+      userGender = card.getAttribute('data-g');
+      startQuiz(selectedMode);
+    });
+  });
   $('#backBtn').addEventListener('click', goBack);
   $('#shareBtn').addEventListener('click', function () {
     copyText(lastShare).then(function (ok) {
@@ -1688,9 +1750,9 @@
         goBack();
       }
     } else if (resultVisible && (e.key === 'Enter' || e.key === ' ')) {
-      startQuiz();
+      openGender();
     } else if (!$('#screen-intro').hidden && (e.key === 'Enter' || e.key === ' ')) {
-      startQuiz();
+      openGender();
     }
   });
 
