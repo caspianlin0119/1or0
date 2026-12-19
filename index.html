@@ -314,6 +314,18 @@
   .vcell .vv { display: block; font-size: 20px; font-weight: 800; line-height: 1.15; color: #5a4335; }
   .vcell .vp { display: block; font-size: 11px; color: #a89280; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .vcell.mid .vv { color: #7a5f7f; }
+  .conf {
+    display: inline-block; margin-left: 8px; vertical-align: 3px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0;
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .conf.high { background: #e6f3ea; color: #3e7d57; border: 1px solid #cfe6d6; }
+  .conf.mid  { background: #fdf1dc; color: #a1702c; border: 1px solid #f1ddba; }
+  .conf.low  { background: #f6ece8; color: #a3837a; border: 1px solid #ead8d1; }
+  .confnote {
+    margin: -6px 0 14px; text-align: left;
+    font-size: 11.5px; color: #c19a84; line-height: 1.6;
+  }
 
   .rdesc {
     text-align: left;
@@ -573,6 +585,7 @@
       <p class="rsub" id="rSub"></p>
 
       <div class="vgrid" id="rVerdicts"></div>
+      <p class="confnote" id="confNote">确定度按「这个维度抽到几道题 + 你的答案集中不集中」算：稳 / 还行 / 参考。</p>
 
       <p class="rdesc" id="rDesc"></p>
       <p class="rsummary" id="rSummary"></p>
@@ -1079,6 +1092,15 @@
   ];
 
   /* 四个维度（八条轴） */
+  /* 核心题（每个维度前 6 道）权重 1.15，其余 1.0 */
+  (function () {
+    var seq = {};
+    QUESTIONS.forEach(function (q) {
+      seq[q.dim] = (seq[q.dim] || 0) + 1;
+      q.w = seq[q.dim] <= 6 ? 1.15 : 1;
+    });
+  })();
+
   var DIMS = [
     { key: 'top',  name: '1 / 0',      hi: '1',    lo: '0' },
     { key: 'dom',  name: '控制 / 臣服', hi: 'Dom',  lo: 'Sub' },
@@ -1398,43 +1420,53 @@
     var pos = {};
     var neg = {};
     var cnt = {};
-    DIMS.forEach(function (d) { pos[d.key] = 0; neg[d.key] = 0; cnt[d.key] = 0; });
+    var wsum = {};
+    DIMS.forEach(function (d) { pos[d.key] = 0; neg[d.key] = 0; cnt[d.key] = 0; wsum[d.key] = 0; });
 
-    var malePts = 0, femalePts = 0, biPts = 0, oriN = 0;
+    var malePts = 0, femalePts = 0, biPts = 0, oriN = 0, oriW = 0;
 
     QDATA.forEach(function (q, i) {
       var oi = answers[i];
       var o = (oi === null || oi === undefined) ? null : q.opts[oi];
       var v = o ? o.v : 0;
+      var w = q.w || 1;
       cnt[q.dim] += 1;
+      wsum[q.dim] += w * 2;
 
       if (q.dim === 'ori') {
         oriN += 1;
+        oriW += w * 2;
         if (o) {
           var tgt = targetOf(o.t);
-          var a = Math.abs(v);
+          var a = Math.abs(v) * w;
           if (tgt === 'b') biPts += a;
           else if (tgt === 'm') malePts += a;
           else femalePts += a;
         }
       }
 
-      if (v > 0) pos[q.dim] += v;
-      else if (v < 0) neg[q.dim] += -v;
+      if (v > 0) pos[q.dim] += v * w;
+      else if (v < 0) neg[q.dim] += -v * w;
     });
 
     var pct = {};
     var pole = {};
+    var shrink = {};
     DIMS.forEach(function (d) {
-      var base = Math.max(1, cnt[d.key] * 2);
+      var base = Math.max(0.001, wsum[d.key]);
       pole[d.key] = {
         pos: Math.round(pos[d.key] / base * 100),
         neg: Math.round(neg[d.key] / base * 100)
       };
       pct[d.key] = Math.round((pos[d.key] - neg[d.key] + base) / (base * 2) * 100);
+
+      /* 小样本收缩：题少时把分数往 50% 拉，避免凭 3、4 道题就下"纯"的结论 */
+      var n = cnt[d.key];
+      var k = n / (n + 2);
+      shrink[d.key] = 50 + (pct[d.key] - 50) * k;
     });
 
-    var ob = Math.max(1, oriN * 2);
+    var ob = Math.max(0.001, oriW);
     var mp = Math.round(malePts / ob * 100);
     var fp = Math.round(femalePts / ob * 100);
     var bp = Math.round(biPts / ob * 100);
@@ -1446,12 +1478,49 @@
 
     pole.ori = { pos: opos, neg: oneg, bi: bp, male: mp, female: fp };
 
+    /* 取向同样做小样本收缩：份额往 1/3 收，题少别急着贴标签 */
+    var nO = Math.max(1, oriN);
+    var kO = nO / (nO + 2);
+    var tot = Math.max(1, opos + oneg + bp);
+    var adj = {};
+    adj.s = Math.round((1 / 3 + (opos / tot - 1 / 3) * kO) * 1000) / 10;
+    adj.o = Math.round((1 / 3 + (oneg / tot - 1 / 3) * kO) * 1000) / 10;
+    adj.b = Math.round((1 / 3 + (bp / tot - 1 / 3) * kO) * 1000) / 10;
+
     var line = QDATA.map(function (q, i) {
       var oi = answers[i];
       return (oi === null || oi === undefined) ? 0 : q.opts[oi].v;
     });
 
-    return { pct: pct, pole: pole, line: line };
+    return { pct: pct, shrink: shrink, pole: pole, oriAdj: adj, line: line };
+  }
+
+  function confOf(key, r) {
+    var n = 0;
+    QDATA.forEach(function (q) { if (q.dim === key) n += 1; });
+
+    var cons;
+    if (key === 'ori') {
+      var tot = Math.max(1, r.pole.ori.pos + r.pole.ori.neg + r.pole.ori.bi);
+      cons = Math.max(r.pole.ori.pos, r.pole.ori.neg, r.pole.ori.bi) / tot;
+    } else {
+      var sum = r.pole[key].pos + r.pole[key].neg;
+      cons = sum > 0 ? Math.abs(r.pole[key].pos - r.pole[key].neg) / sum : 0;
+    }
+
+    var sample = Math.min(1, n / 12);
+    var score = 0.6 * sample + 0.4 * cons;
+
+    var label, cls;
+    if (score >= 0.75) { label = '稳'; cls = 'high'; }
+    else if (score >= 0.5) { label = '还行'; cls = 'mid'; }
+    else { label = '参考'; cls = 'low'; }
+
+    return {
+      label: label, cls: cls, n: n,
+      detail: '这个维度抽到 ' + n + ' 道题' + (n >= 12 ? '（题量够）' : '（题量偏少）') +
+              '，答案集中度 ' + Math.round(cons * 100) + '%'
+    };
   }
 
   function tierOf(p) {
@@ -1613,35 +1682,39 @@
      ========================================================= */
   function finish() {
     var r = compute();
-    var tier = tierOf(r.pct.top);
-    var dom = domVerdict(r.pct.dom);
-    var sm = smVerdict(r.pct.sm);
+    var tier = tierOf(r.shrink.top);
+    var dom = domVerdict(r.shrink.dom);
+    var sm = smVerdict(r.shrink.sm);
     var oriMode = (userGender === '其他') ? 'target' : 'same';
-    var ori = oriVerdict(r.pole.ori.pos, r.pole.ori.neg, r.pole.ori.bi, oriMode);
+    var ori = oriVerdict(r.oriAdj.s, r.oriAdj.o, r.oriAdj.b, oriMode);
     var oriA = oriMode === 'target' ? '喜欢男生' : '同性';
     var oriB = oriMode === 'target' ? '喜欢女生' : '异性';
     var oriVk = oriMode === 'target' ? '取向 · 按吸引对象算' : ('取向 · 按你是' + (userGender === '男' ? '男生' : '女生') + '算');
-    var arch = archetypeOf(r.pct);
+    var arch = archetypeOf(r.shrink);
 
     $('#rLabel').textContent = '综合结果 · ' + MODES[mode].label + ' ' + TOTAL_Q + ' 题 · 1 指数 ' + r.pct.top + '% · #' + attemptId;
     $('#rTitle').textContent = arch + ' · ' + tier.name;
     $('#rSub').textContent = tier.sub;
 
     /* 四个结论格：一眼看清是 1 还是 0、S 还是 M、Dom 还是 Sub、同还是异 */
+    var cTop = confOf('top', r), cDom = confOf('dom', r), cSm = confOf('sm', r), cOri = confOf('ori', r);
+    var badge = function (c) {
+      return '<span class="conf ' + c.cls + '" title="' + c.detail + '">确定度 · ' + c.label + '</span>';
+    };
     $('#rVerdicts').innerHTML =
-      '<div class="vcell"><span class="vk">1 / 0 角色</span><span class="vv">' + verdictOf('top', r.pct.top) +
+      '<div class="vcell"><span class="vk">1 / 0 角色</span><span class="vv">' + verdictOf('top', r.shrink.top) + badge(cTop) +
         '</span><span class="vp">1 ' + r.pole.top.pos + '% · 0 ' + r.pole.top.neg + '%</span></div>' +
-      '<div class="vcell mid"><span class="vk">控制 / 臣服</span><span class="vv">' + dom.label +
+      '<div class="vcell mid"><span class="vk">控制 / 臣服</span><span class="vv">' + dom.label + badge(cDom) +
         '</span><span class="vp">Dom ' + r.pole.dom.pos + '% · Sub ' + r.pole.dom.neg + '%</span></div>' +
-      '<div class="vcell mid"><span class="vk">S / M 倾向</span><span class="vv">' + sm.label +
+      '<div class="vcell mid"><span class="vk">S / M 倾向</span><span class="vv">' + sm.label + badge(cSm) +
         '</span><span class="vp">S ' + r.pole.sm.pos + '% · M ' + r.pole.sm.neg + '%</span></div>' +
-      '<div class="vcell"><span class="vk">' + oriVk + '</span><span class="vv">' + ori.label +
+      '<div class="vcell"><span class="vk">' + oriVk + '</span><span class="vv">' + ori.label + badge(cOri) +
         '</span><span class="vp">' + oriA + ' ' + r.pole.ori.pos + '% · 双性 ' + r.pole.ori.bi + '% · ' + oriB + ' ' + r.pole.ori.neg + '%</span></div>';
 
     $('#rDesc').textContent = tier.desc;
 
     $('#rSummary').textContent = '说人话：你偏「' + tier.label + '」，控制欲这边算' + dom.label +
-      '，力度上是' + sm.label + '，心动对象' + ori.label + '。' + fitText(r.pct.dom, r.pct.sm);
+      '，力度上是' + sm.label + '，心动对象' + ori.label + '。' + fitText(r.shrink.dom, r.shrink.sm);
 
     /* 蛛网图 */
     var radarVals = OCTA.map(function (o) {
@@ -1658,7 +1731,7 @@
 
     /* 维度明细：左右两极为两个取向，亮条按占比偏向对应一侧 */
     $('#rDims').innerHTML = DIMS.map(function (d) {
-      var p = r.pct[d.key];
+      var p = r.shrink[d.key];
       var left = r.pole[d.key].pos;
       var right = r.pole[d.key].neg;
       var isOri = d.key === 'ori';
@@ -1667,7 +1740,8 @@
       var nmL = isOri && oriMode === 'target' ? '容易被谁吸引' : d.name;
       return '<div class="dim">' +
                '<div class="dimtop"><span class="dimname">' + nmL + '</span>' +
-                 '<span class="dimverdict">' + (isOri ? ori.label : verdictOf(d.key, p)) + '</span></div>' +
+                 '<span class="dimverdict">' + (isOri ? ori.label : verdictOf(d.key, p)) +
+                   badge(isOri ? cOri : (d.key === 'top' ? cTop : (d.key === 'dom' ? cDom : cSm))) + '</span></div>' +
                '<div class="dbar">' +
                  '<span class="pole">' + hiL + '<b>' + left + '%</b></span>' +
                  '<div class="track2">' +
@@ -1688,6 +1762,12 @@
       '<div class="read"><b>控制 / 臣服 · ' + dom.label + '</b><p>' + dom.text + '</p></div>' +
       '<div class="read"><b>S / M · ' + sm.label + '</b><p>' + sm.text + '</p></div>' +
       '<div class="read"><b>取向 · ' + ori.label + '</b><p>' + ori.text + '</p></div>';
+    var readConf = document.querySelectorAll('#rReads .read b');
+    if (readConf.length === 3) {
+      readConf[0].insertAdjacentHTML('beforeend', badge(cDom));
+      readConf[1].insertAdjacentHTML('beforeend', badge(cSm));
+      readConf[2].insertAdjacentHTML('beforeend', badge(cOri));
+    }
 
     $('#rTags').innerHTML = (function () {
       var list = [tier.tags[0]];
@@ -1750,10 +1830,10 @@
 
   /* ---------- 事件 ---------- */
   var selectedMode = 'lite';
-  Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (card) {
+  Array.prototype.forEach.call(document.querySelectorAll('#modePick .mcard'), function (card) {
     card.addEventListener('click', function () {
       selectedMode = card.getAttribute('data-mode') || 'lite';
-      Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (c) {
+      Array.prototype.forEach.call(document.querySelectorAll('#modePick .mcard'), function (c) {
         c.classList.toggle('on', c === card);
       });
     });
@@ -1766,6 +1846,7 @@
     });
     show('screen-gender');
   }
+
   $('#startBtn').addEventListener('click', function () { openGender(); });
   $('#againBtn').addEventListener('click', function () { openGender(); });
   $('#genderBack').addEventListener('click', function () { show('screen-intro'); });
