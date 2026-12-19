@@ -1113,7 +1113,9 @@
       var mx = Math.max.apply(null, vals);
       var mn = Math.min.apply(null, vals);
       var strong = (mx >= 2 && mn <= -2);
-      var stars = (core && strong) ? 3 : ((strong || core) ? 2 : 1);
+      var allText = q.opts.map(function (o) { return o.t; }).join('|');
+      var soft = /都行|说不清|说不好|没想过|谁都可以|谁都行|都点开|谁旁边都行|风景|插画|旁白|群像|乐队|匀称|构图/.test(allText);
+      var stars = (core && strong && !soft) ? 3 : ((strong && !soft) ? 2 : 1);
       q.stars = stars;
       q.w = stars === 3 ? 1.3 : (stars === 2 ? 1.15 : 1.0);
       q.conf = stars === 3 ? '稳' : (stars === 2 ? '还行' : '参考');
