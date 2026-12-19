@@ -197,7 +197,9 @@
 
   .btn.wide { width: 100%; margin-top: 2px; }
   .ends { display: flex; justify-content: space-between; font-size: 11px; color: #a89280; margin-top: 5px; }
-  .gpick b { font-size: 24px; letter-spacing: 0.08em; }
+  #genderPick { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gpick b { font-size: 20px; letter-spacing: 0.06em; margin-top: 2px; }
+  .gpick .mtag { margin-bottom: 4px; }
   .foot { margin: 14px 0 0; }
 
   /* ---------- 答题 ---------- */
@@ -537,8 +539,12 @@
           <span class="mtag">GIRL</span>
           <b>女生</b>
         </button>
+        <button type="button" class="mcard" data-g="其他">
+          <span class="mtag">ANY</span>
+          <b>不限定</b>
+        </button>
       </div>
-      <p class="tiny">只用来算题目里的「同性 / 异性」，不影响别的</p>
+      <p class="tiny">只用来算「同性 / 异性」；不限定就按「喜欢男生 / 喜欢女生」来算</p>
       <p class="foot"><button class="btn ghost" id="genderBack" type="button">← 返回</button></p>
     </div>
   </section>
@@ -1148,19 +1154,34 @@
     return { label: '纯 M', text: '一句「别动」就能让你安静下来。交出控制权对你来说不是害怕，是放松。' };
   }
 
-  function oriVerdict(same, opp, bi) {
+  function oriVerdict(same, opp, bi, mode) {
     var tot = Math.max(1, same + opp + bi);
     var s = same / tot, o = opp / tot, b = bi / tot;
-    if (b >= 0.4 || (s >= 0.3 && o >= 0.3)) {
+
+    /* 双性：中立/都行答案占四成以上，或两边都不少于 25% 且互相拉不开 */
+    var isBoth = (b >= 0.4) || (s >= 0.25 && o >= 0.25 && Math.abs(s - o) <= 0.25 + b);
+    if (isBoth) {
       return { label: '双性向', text: '两边你都可能心动。你更在意那个人是谁，而不是他属于哪个性别。' };
     }
+
+    var target = mode === 'target';
     if (s > o) {
-      return s >= 0.75
-        ? { label: '同性向', text: '心动基本只发生在同性身上，异性更像同事或者朋友。' }
+      if (s >= 0.75) {
+        return target
+          ? { label: '偏好男生', text: '你更容易被男生吸引，女生更像朋友。' }
+          : { label: '同性向', text: '心动基本只发生在同性身上，异性更像同事或者朋友。' };
+      }
+      return target
+        ? { label: '偏男生', text: '大多数时候被男生吸引，偶尔也会被某个女生打动。' }
         : { label: '偏同性', text: '大多时候被同性吸引，偶尔有个人让你破了例。' };
     }
-    return o >= 0.75
-      ? { label: '异性向', text: '心动基本来自异性，同性关系更像一起长大的哥们。' }
+    if (o >= 0.75) {
+      return target
+        ? { label: '偏好女生', text: '你更容易被女生吸引，男生更像哥们。' }
+        : { label: '异性向', text: '心动基本来自异性，同性关系更像一起长大的哥们。' };
+    }
+    return target
+      ? { label: '偏女生', text: '大多数时候被女生吸引，偶尔也会被某个男生打动。' }
       : { label: '偏异性', text: '多数时候被异性吸引，对同性的心动更像欣赏。' };
   }
 
@@ -1379,7 +1400,7 @@
     var cnt = {};
     DIMS.forEach(function (d) { pos[d.key] = 0; neg[d.key] = 0; cnt[d.key] = 0; });
 
-    var samePts = 0, oppPts = 0, biPts = 0, oriN = 0;
+    var malePts = 0, femalePts = 0, biPts = 0, oriN = 0;
 
     QDATA.forEach(function (q, i) {
       var oi = answers[i];
@@ -1393,8 +1414,8 @@
           var tgt = targetOf(o.t);
           var a = Math.abs(v);
           if (tgt === 'b') biPts += a;
-          else if ((tgt === 'm' && userGender === '男') || (tgt === 'f' && userGender === '女')) samePts += a;
-          else oppPts += a;
+          else if (tgt === 'm') malePts += a;
+          else femalePts += a;
         }
       }
 
@@ -1414,11 +1435,16 @@
     });
 
     var ob = Math.max(1, oriN * 2);
-    pole.ori = {
-      pos: Math.round(samePts / ob * 100),
-      neg: Math.round(oppPts / ob * 100),
-      bi: Math.round(biPts / ob * 100)
-    };
+    var mp = Math.round(malePts / ob * 100);
+    var fp = Math.round(femalePts / ob * 100);
+    var bp = Math.round(biPts / ob * 100);
+
+    var opos, oneg;
+    if (userGender === '男') { opos = mp; oneg = fp; }
+    else if (userGender === '女') { opos = fp; oneg = mp; }
+    else { opos = mp; oneg = fp; }   /* 不限定：直接按被谁吸引来算 */
+
+    pole.ori = { pos: opos, neg: oneg, bi: bp, male: mp, female: fp };
 
     var line = QDATA.map(function (q, i) {
       var oi = answers[i];
@@ -1590,7 +1616,11 @@
     var tier = tierOf(r.pct.top);
     var dom = domVerdict(r.pct.dom);
     var sm = smVerdict(r.pct.sm);
-    var ori = oriVerdict(r.pole.ori.pos, r.pole.ori.neg, r.pole.ori.bi);
+    var oriMode = (userGender === '其他') ? 'target' : 'same';
+    var ori = oriVerdict(r.pole.ori.pos, r.pole.ori.neg, r.pole.ori.bi, oriMode);
+    var oriA = oriMode === 'target' ? '喜欢男生' : '同性';
+    var oriB = oriMode === 'target' ? '喜欢女生' : '异性';
+    var oriVk = oriMode === 'target' ? '取向 · 按吸引对象算' : ('取向 · 按你是' + (userGender === '男' ? '男生' : '女生') + '算');
     var arch = archetypeOf(r.pct);
 
     $('#rLabel').textContent = '综合结果 · ' + MODES[mode].label + ' ' + TOTAL_Q + ' 题 · 1 指数 ' + r.pct.top + '% · #' + attemptId;
@@ -1605,8 +1635,8 @@
         '</span><span class="vp">Dom ' + r.pole.dom.pos + '% · Sub ' + r.pole.dom.neg + '%</span></div>' +
       '<div class="vcell mid"><span class="vk">S / M 倾向</span><span class="vv">' + sm.label +
         '</span><span class="vp">S ' + r.pole.sm.pos + '% · M ' + r.pole.sm.neg + '%</span></div>' +
-      '<div class="vcell"><span class="vk">取向 · 按你的性别算</span><span class="vv">' + ori.label +
-        '</span><span class="vp">同性 ' + r.pole.ori.pos + '% · 双性 ' + r.pole.ori.bi + '% · 异性 ' + r.pole.ori.neg + '%</span></div>';
+      '<div class="vcell"><span class="vk">' + oriVk + '</span><span class="vv">' + ori.label +
+        '</span><span class="vp">' + oriA + ' ' + r.pole.ori.pos + '% · 双性 ' + r.pole.ori.bi + '% · ' + oriB + ' ' + r.pole.ori.neg + '%</span></div>';
 
     $('#rDesc').textContent = tier.desc;
 
@@ -1615,7 +1645,11 @@
 
     /* 蛛网图 */
     var radarVals = OCTA.map(function (o) {
-      return { name: o.name, pct: r.pole[o.key][o.side] };
+      var nm = o.name;
+      if (o.key === 'ori') {
+        nm = oriMode === 'target' ? (o.side === 'pos' ? '男生' : '女生') : (o.side === 'pos' ? '同性' : '异性');
+      }
+      return { name: nm, pct: r.pole[o.key][o.side] };
     });
     $('#radar').innerHTML = buildRadar(radarVals);
 
@@ -1627,20 +1661,24 @@
       var p = r.pct[d.key];
       var left = r.pole[d.key].pos;
       var right = r.pole[d.key].neg;
+      var isOri = d.key === 'ori';
+      var hiL = isOri ? oriA : d.hi;
+      var loL = isOri ? oriB : d.lo;
+      var nmL = isOri && oriMode === 'target' ? '容易被谁吸引' : d.name;
       return '<div class="dim">' +
-               '<div class="dimtop"><span class="dimname">' + d.name + '</span>' +
-                 '<span class="dimverdict">' + (d.key === 'ori' ? ori.label : verdictOf(d.key, p)) + '</span></div>' +
+               '<div class="dimtop"><span class="dimname">' + nmL + '</span>' +
+                 '<span class="dimverdict">' + (isOri ? ori.label : verdictOf(d.key, p)) + '</span></div>' +
                '<div class="dbar">' +
-                 '<span class="pole">' + d.hi + '<b>' + left + '%</b></span>' +
+                 '<span class="pole">' + hiL + '<b>' + left + '%</b></span>' +
                  '<div class="track2">' +
                    '<i class="arm l" style="width:' + (left / 2).toFixed(2) + '%"></i>' +
                    '<i class="arm r" style="width:' + (right / 2).toFixed(2) + '%"></i>' +
                    '<span class="mid"></span>' +
                  '</div>' +
-                 '<span class="pole r"><b>' + right + '%</b>' + d.lo + '</span>' +
+                 '<span class="pole r"><b>' + right + '%</b>' + loL + '</span>' +
                '</div>' +
-               (d.key === 'ori'
-                 ? '<div class="ends"><span>同性 ' + r.pole.ori.pos + '%</span><span>双性 ' + r.pole.ori.bi + '%</span><span>异性 ' + r.pole.ori.neg + '%</span></div>'
+               (isOri
+                 ? '<div class="ends"><span>' + oriA + ' ' + r.pole.ori.pos + '%</span><span>双性 ' + r.pole.ori.bi + '%</span><span>' + oriB + ' ' + r.pole.ori.neg + '%</span></div>'
                  : '') +
              '</div>';
     }).join('');
@@ -1720,13 +1758,21 @@
       });
     });
   });
-  function openGender() { show('screen-gender'); }
+  function openGender() {
+    var g = null;
+    try { g = localStorage.getItem('oneOrZero.gender'); } catch (e) { g = null; }
+    Array.prototype.forEach.call(document.querySelectorAll('#genderPick .mcard'), function (c) {
+      c.classList.toggle('on', !!g && c.getAttribute('data-g') === g);
+    });
+    show('screen-gender');
+  }
   $('#startBtn').addEventListener('click', function () { openGender(); });
   $('#againBtn').addEventListener('click', function () { openGender(); });
   $('#genderBack').addEventListener('click', function () { show('screen-intro'); });
   Array.prototype.forEach.call(document.querySelectorAll('#genderPick .mcard'), function (card) {
     card.addEventListener('click', function () {
       userGender = card.getAttribute('data-g');
+      try { localStorage.setItem('oneOrZero.gender', userGender); } catch (e) {}
       startQuiz(selectedMode);
     });
   });
